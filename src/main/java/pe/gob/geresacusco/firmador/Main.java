@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * API local (http://127.0.0.1:8467) que expone el firmador a Flutter.
+ * API local (http://127.0.0.1:8426) que expone el firmador a Flutter.
  */
 public class Main {
 
@@ -15,7 +15,7 @@ public class Main {
         SignerService signerService = new SignerService();
         VerifierService verifierService = new VerifierService();
 
-        Javalin app = Javalin.create().start(8467);
+        Javalin app = Javalin.create().start(8426);
 
         app.get("/lector/estado", ctx -> {
             try {
@@ -84,6 +84,6 @@ public class Main {
             }
         });
 
-        System.out.println("Firmador GERESA Cusco escuchando en http://127.0.0.1:8467");
+        System.out.println("Firmador GERESA Cusco escuchando en http://127.0.0.1:8426");
     }
 }

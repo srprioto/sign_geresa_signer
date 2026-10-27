@@ -14,6 +14,7 @@ public class Main {
     public static void main(String[] args) {
         SignerService signerService = new SignerService();
         VerifierService verifierService = new VerifierService();
+        WordToPdfService wordToPdfService = new WordToPdfService();
 
         Javalin app = Javalin.create().start(8426);
 
@@ -79,6 +80,23 @@ public class Main {
                 byte[] pdfBytes = pdf.content().readAllBytes();
                 List<Map<String, Object>> reportes = verifierService.verificarPdf(pdfBytes);
                 ctx.json(Map.of("firmas", reportes));
+            } catch (Exception e) {
+                ctx.status(400).json(Map.of("detail", String.valueOf(e.getMessage())));
+            }
+        });
+
+        app.post("/convertir/word-a-pdf", ctx -> {
+            try {
+                UploadedFile archivo = ctx.uploadedFile("archivo");
+                if (archivo == null) {
+                    ctx.status(400).json(Map.of("detail", "Falta el archivo 'archivo' (.docx)."));
+                    return;
+                }
+                byte[] docxBytes = archivo.content().readAllBytes();
+                byte[] pdfBytes = wordToPdfService.convertirDocxAPdf(docxBytes);
+
+                ctx.contentType("application/pdf");
+                ctx.result(pdfBytes);
             } catch (Exception e) {
                 ctx.status(400).json(Map.of("detail", String.valueOf(e.getMessage())));
             }

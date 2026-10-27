@@ -84,6 +84,18 @@
             <artifactId>jnasmartcardio</artifactId>
             <version>0.2.7</version>
         </dependency>
+
+        <!--
+            Conversión Word -> PDF (docx4j), agregada al mismo signer para
+            que todo corra con un solo proceso Javalin. jakarta.xml.bind-api
+            y jaxb-runtime ya los trae DSS de forma transitiva en las mismas
+            versiones, así que no hay conflicto.
+        -->
+        <dependency>
+            <groupId>org.docx4j</groupId>
+            <artifactId>docx4j-export-fo</artifactId>
+            <version>11.5.14</version>
+        </dependency>
     </dependencies>
 
     <build>

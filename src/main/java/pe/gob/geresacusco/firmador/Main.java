@@ -49,6 +49,7 @@ public class Main {
                     return;
                 }
 
+                // El campo 'dni' es opcional: si viene, se compara con el
                 // sujeto del certificado solo como chequeo informativo.
                 String dni = ctx.formParam("dni");
                 if (dni != null && !dni.isBlank()) {
@@ -97,13 +98,16 @@ public class Main {
                 ctx.contentType("application/pdf");
                 ctx.result(pdfBytes);
             } catch (Exception e) {
-                ctx.status(400).json(Map.of("detail", String.valueOf(e.getMessage())));
+                // Log completo en consola: muchas excepciones de docx4j/FOP
+                // (NullPointerException, etc.) traen getMessage()==null, así
+                // que sin esto no hay forma de saber qué falló realmente.
+                e.printStackTrace();
+                String detalle = e.getClass().getSimpleName()
+                        + (e.getMessage() != null ? ": " + e.getMessage() : " (sin mensaje, ver consola del signer)");
+                ctx.status(400).json(Map.of("detail", detalle));
             }
         });
 
         System.out.println("Firmador GERESA Cusco escuchando en http://127.0.0.1:8426");
     }
 }
-
-
-

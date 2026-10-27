@@ -49,7 +49,6 @@ public class Main {
                     return;
                 }
 
-                // El campo 'dni' es opcional: si viene, se compara con el
                 // sujeto del certificado solo como chequeo informativo.
                 String dni = ctx.formParam("dni");
                 if (dni != null && !dni.isBlank()) {
@@ -105,3 +104,6 @@ public class Main {
         System.out.println("Firmador GERESA Cusco escuchando en http://127.0.0.1:8426");
     }
 }
+
+
+

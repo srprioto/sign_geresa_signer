@@ -1,3 +1,4 @@
+D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\ConversorBridge.java
 D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\dnie\ApduTransceiver.java
 D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\dnie\DnieCard.java
 D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\dnie\DnieCardOperations.java
@@ -10,4 +11,3 @@ D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\
 D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\Main.java
 D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\SignerService.java
 D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\VerifierService.java
-D:\_Desarrollo\firma_geresa\sign_geresa_signer\src\main\java\pe\gob\geresacusco\firmador\WordToPdfService.java

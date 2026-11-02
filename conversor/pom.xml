@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>pe.gob.geresacusco</groupId>
+    <artifactId>firmador-conversor</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <!--
+        Módulo aislado: convierte Word (.docx) a PDF con docx4j. No
+        corre su propio servidor HTTP — es una librería pura que
+        signer carga en un ClassLoader aislado y usa por reflexión
+        (ver ConversorApi.convertir).
+    -->
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.docx4j</groupId>
+            <artifactId>docx4j-export-fo</artifactId>
+            <version>11.5.14</version>
+        </dependency>
+
+        <!--
+            docx4j necesita esta pieza aparte para su implementación de
+            JAXB de referencia (la clase org.docx4j.jaxb.ri.NamespacePrefixMapper
+            vive acá). Sin esto falla con ClassNotFoundException al convertir.
+        -->
+        <dependency>
+            <groupId>org.docx4j</groupId>
+            <artifactId>docx4j-JAXB-ReferenceImpl</artifactId>
+            <version>11.5.14</version>
+        </dependency>
+
+        <!-- Java 21 no trae JAXB incluido; docx4j lo necesita. -->
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+            <version>3.0.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+            <version>3.0.2</version>
+        </dependency>
+
+        <!--
+            El Xalan ORIGINAL de Apache (no el fork republicado por
+            docx4j, que resultó tener el registro de servicio incompleto
+            o fragmentado entre módulos). Esta es la solución clásica y
+            ampliamente documentada para el bug "Cannot convert
+            data-type 'void' to 'boolean'" del XSLTC interno del JDK:
+            agregar el Xalan real al classpath, con su propio
+            META-INF/services/javax.xml.transform.TransformerFactory ya
+            correctamente registrado de fábrica.
+        -->
+        <dependency>
+            <groupId>xalan</groupId>
+            <artifactId>xalan</artifactId>
+            <version>2.7.3</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>firmador-conversor</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.1</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <transformers>
+                                <!--
+                                    Fusiona (en vez de pisar) los archivos
+                                    META-INF/services/* de todos los jars
+                                    combinados — necesario para que el
+                                    registro de TransformerFactory de Xalan
+                                    sobreviva la fusión en un solo jar.
+                                -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -14,7 +14,6 @@ public class Main {
     public static void main(String[] args) {
         SignerService signerService = new SignerService();
         VerifierService verifierService = new VerifierService();
-        WordToPdfService wordToPdfService = new WordToPdfService();
 
         Javalin app = Javalin.create().start(8426);
 
@@ -93,17 +92,19 @@ public class Main {
                     return;
                 }
                 byte[] docxBytes = archivo.content().readAllBytes();
-                byte[] pdfBytes = wordToPdfService.convertirDocxAPdf(docxBytes);
+
+                // Se delega al módulo conversor, cargado en su propio
+                // ClassLoader aislado (ver ConversorBridge) — su librería
+                // de conversión (docx4j) y su propia versión de PDFBox
+                // nunca tocan el classpath que usa el firmador para firmar.
+                byte[] pdfBytes = ConversorBridge.convertirDocxAPdf(docxBytes);
 
                 ctx.contentType("application/pdf");
                 ctx.result(pdfBytes);
             } catch (Exception e) {
-                // Log completo en consola: muchas excepciones de docx4j/FOP
-                // (NullPointerException, etc.) traen getMessage()==null, así
-                // que sin esto no hay forma de saber qué falló realmente.
                 e.printStackTrace();
                 String detalle = e.getClass().getSimpleName()
-                        + (e.getMessage() != null ? ": " + e.getMessage() : " (sin mensaje, ver consola del signer)");
+                        + (e.getMessage() != null ? ": " + e.getMessage() : " (sin mensaje, ver consola)");
                 ctx.status(400).json(Map.of("detail", detalle));
             }
         });

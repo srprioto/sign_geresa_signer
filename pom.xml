@@ -85,17 +85,6 @@
             <version>0.2.7</version>
         </dependency>
 
-        <!--
-            Conversión Word -> PDF (docx4j), agregada al mismo signer para
-            que todo corra con un solo proceso Javalin. jakarta.xml.bind-api
-            y jaxb-runtime ya los trae DSS de forma transitiva en las mismas
-            versiones, así que no hay conflicto.
-        -->
-        <dependency>
-            <groupId>org.docx4j</groupId>
-            <artifactId>docx4j-export-fo</artifactId>
-            <version>11.5.14</version>
-        </dependency>
     </dependencies>
 
     <build>
@@ -144,6 +133,56 @@
                                     </excludes>
                                 </filter>
                             </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--
+                Compila la subcarpeta "conversor/" (su propio proyecto
+                Maven, con sus propias dependencias) y copia su .jar ya
+                compilado al lado de firmador-signer.jar. Todo dentro del
+                mismo `mvn clean package` que corres en la raíz — no hace
+                falta un segundo comando.
+
+                En tiempo de ejecución, ConversorBridge.java carga ese jar
+                en un ClassLoader aislado. No se agrega ninguna dependencia
+                de Maven hacia "conversor": es solo un build + una copia de
+                archivo, para que sus librerías (docx4j, su propia versión
+                de PDFBox) nunca toquen el classpath del firmador.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>compilar-conversor</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <exec executable="cmd" dir="${project.basedir}/conversor" failonerror="true">
+                                    <arg value="/c"/>
+                                    <arg value="mvn clean package"/>
+                                </exec>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copiar-conversor</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <copy file="${project.basedir}/conversor/target/firmador-conversor.jar"
+                                      tofile="${project.build.directory}/firmador-conversor.jar"
+                                      failonerror="true"/>
+                            </target>
                         </configuration>
                     </execution>
                 </executions>

@@ -104,7 +104,7 @@ public class SignerService {
      *
      * 1) Página: DSS numera las páginas empezando en 1 (la primera
      *    página es la página 1). Si el editor de Flutter usa índices
-     *    desde 0, hay que sumarle 1 antes de mandarlo.
+     *    desde 0, hay que sumarle 1 antes de mandarlo
      *
      * 2) Eje Y: no tengo 100% de certeza de si SignatureFieldParameters
      *    mide Y desde la esquina SUPERIOR de la página (como casi
@@ -114,7 +114,7 @@ public class SignerService {
      *    lo pusiste abajo), es por esto — se arregla invirtiendo el
      *    cálculo de Y en este método (o del lado de Flutter antes de
      *    enviarlo), no es nada más grave que una conversión de
-     *    coordenadas al revés.
+     *    coordenadas al revés
      */
     private SignatureImageParameters construirParametrosImagen(SelloVisual sello) {
         SignatureImageParameters imageParams = new SignatureImageParameters();

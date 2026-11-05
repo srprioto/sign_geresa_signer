@@ -60,7 +60,39 @@ public class Main {
                 }
 
                 byte[] pdfBytes = pdf.content().readAllBytes();
-                byte[] firmado = signerService.firmarPdf(pdfBytes, pin);
+
+                // --- Sello visual opcional ---
+                // Si Flutter manda el campo 'imagen', también debe mandar
+                // 'pagina', 'x', 'y', 'ancho' y 'alto'. Si no manda
+                // 'imagen', se firma sin sello visual nuevo (igual que
+                // antes).
+                SelloVisual sello = null;
+                UploadedFile imagen = ctx.uploadedFile("imagen");
+                if (imagen != null) {
+                    String paginaStr = ctx.formParam("pagina");
+                    String xStr = ctx.formParam("x");
+                    String yStr = ctx.formParam("y");
+                    String anchoStr = ctx.formParam("ancho");
+                    String altoStr = ctx.formParam("alto");
+
+                    if (paginaStr == null || xStr == null || yStr == null
+                            || anchoStr == null || altoStr == null) {
+                        ctx.status(400).json(Map.of("detail",
+                                "Si envías 'imagen', también debes enviar "
+                                        + "'pagina', 'x', 'y', 'ancho' y 'alto'."));
+                        return;
+                    }
+
+                    sello = new SelloVisual(
+                            imagen.content().readAllBytes(),
+                            Integer.parseInt(paginaStr),
+                            Float.parseFloat(xStr),
+                            Float.parseFloat(yStr),
+                            Float.parseFloat(anchoStr),
+                            Float.parseFloat(altoStr));
+                }
+
+                byte[] firmado = signerService.firmarPdf(pdfBytes, pin, sello);
 
                 ctx.contentType("application/pdf");
                 ctx.result(firmado);
@@ -93,10 +125,6 @@ public class Main {
                 }
                 byte[] docxBytes = archivo.content().readAllBytes();
 
-                // Se delega al módulo conversor, cargado en su propio
-                // ClassLoader aislado (ver ConversorBridge) — su librería
-                // de conversión (docx4j) y su propia versión de PDFBox
-                // nunca tocan el classpath que usa el firmador para firmar.
                 byte[] pdfBytes = ConversorBridge.convertirDocxAPdf(docxBytes);
 
                 ctx.contentType("application/pdf");

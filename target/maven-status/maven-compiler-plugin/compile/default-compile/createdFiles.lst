@@ -1,5 +1,6 @@
 pe\gob\geresacusco\firmador\dnie\ApduTransceiver.class
 pe\gob\geresacusco\firmador\SignerService.class
+pe\gob\geresacusco\firmador\SelloVisual.class
 pe\gob\geresacusco\firmador\dnie\DnieVersionDetector.class
 pe\gob\geresacusco\firmador\dnie\DniePrivateKeyEntry.class
 pe\gob\geresacusco\firmador\dnie\DnieCardOperations.class

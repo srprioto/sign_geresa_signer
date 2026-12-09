@@ -21,6 +21,12 @@ ruta de nextcloud:
 Release\nxc\Nextcloud.msi
 
 
+PUBLICAR:
+powershell -ExecutionPolicy Bypass -File publicar.ps1
+powershell -ExecutionPolicy Bypass -File publicar.ps1 -Simular
+
+
+
 ****************************************************
 
 

@@ -1,0 +1,82 @@
+
+name: Publicar API Firma GERESA
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: x64
+          cache: maven
+
+      - name: Compilar proyecto Maven
+        run: mvn -B clean package
+
+      - name: Preparar archivos de la API
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path packaging -Force
+
+          Copy-Item target/firmador-signer.jar packaging/
+          Copy-Item target/firmador-conversor.jar packaging/
+
+      - name: Generar FirmadorAPI con jpackage
+        shell: pwsh
+        run: |
+          jpackage `
+            --type app-image `
+            --name FirmadorAPI `
+            --input packaging `
+            --main-jar firmador-signer.jar `
+            --main-class pe.gob.geresacusco.firmador.Main `
+            --app-version ("${{ github.ref_name }}".TrimStart('v')) `
+            --dest dist
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Error generando FirmadorAPI"
+          }
+
+      - name: Comprimir API
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path dist/FirmadorAPI/* `
+            -DestinationPath firmador-api.zip `
+            -Force
+
+      - name: Generar SHA256
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash firmador-api.zip -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path firmador-api.zip.sha256 -Value $hash -Encoding ascii
+
+      - name: Publicar release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" `
+            firmador-api.zip `
+            firmador-api.zip.sha256 `
+            --title "Firma GERESA API ${{ github.ref_name }}" `
+            --generate-notes
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Error publicando la release"
+          }

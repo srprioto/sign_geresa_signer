@@ -1,3 +1,4 @@
+
 # ==========================================
 # Maven
 # ==========================================
@@ -28,7 +29,7 @@ hs_err_pid*
 replay_pid*
 
 # ==========================================
-# IDEs (IntelliJ IDEA, Eclipse, VS Code, NetBeans)
+# IDEs
 # ==========================================
 # IntelliJ IDEA
 .idea/
@@ -46,7 +47,6 @@ bin/
 # NetBeans
 nbproject/private/
 nbbuild/
-dist/
 nbdist/
 .nb-gradle/
 
@@ -79,7 +79,14 @@ $RECYCLE.BIN/
 # JPackage y distribución
 # ==========================================
 dist/
+packaging/
 *.exe
 *.msi
 *.dmg
 *.pkg
+
+# ==========================================
+# GitHub Actions y publicaciones
+# ==========================================
+firmador-api.zip
+firmador-api.zip.sha256

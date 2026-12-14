@@ -61,6 +61,16 @@ try {
 	if ((Pedir "Publicar ${tag}? (s/n)" @('s', 'n')) -eq 'n') { Write-Host 'Publicacion cancelada.'; exit 0 }
 	if ($Simular) { Write-Host 'Simulacion completada. No se modifico ni publico nada.'; exit 0 }
 	Write-Host "`nPUBLICANDO`n"
+	$rutaPom = Join-Path $PSScriptRoot 'pom.xml'
+	$contenidoPom = [IO.File]::ReadAllText($rutaPom)
+	[xml]$xmlPom = $contenidoPom
+	$versionPom = $xmlPom.DocumentElement.SelectSingleNode("*[local-name()='version']")
+	if (!$versionPom -or $versionPom.InnerText -notmatch '^\d+\.\d+\.\d+$') { throw 'Version del POM no valida.' }
+	$patron = [regex]'(<artifactId>firmador-signer</artifactId>\s*<version>)\d+\.\d+\.\d+(</version>)'
+	if ($patron.Matches($contenidoPom).Count -ne 1) { throw 'No se pudo identificar la version del proyecto.' }
+	$contenidoNuevo = $patron.Replace($contenidoPom, { param($m) $m.Groups[1].Value + $nueva + $m.Groups[2].Value }, 1)
+	[IO.File]::WriteAllText($rutaPom, $contenidoNuevo, [Text.UTF8Encoding]::new($false))
+	Write-Host "Version del POM actualizada: $nueva"
 	Ejecutar-Git @('add', '.')
 	& git diff --cached --quiet
 	if ($LASTEXITCODE -eq 1) { Ejecutar-Git @('commit', '-m', $mensaje) }

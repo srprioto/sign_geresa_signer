@@ -121,29 +121,6 @@ public class Main {
 			}
 		});
 
-		app.post("/convertir/word-a-pdf", ctx -> {
-			try {
-				UploadedFile archivo = ctx.uploadedFile("archivo");
-				if (archivo == null) {
-					ctx.status(400).json(Map.of("detail", "Falta el archivo 'archivo' (.docx)."));
-					return;
-				}
-				byte[] docxBytes = archivo.content().readAllBytes();
-
-				byte[] pdfBytes = ConversorBridge.convertirDocxAPdf(docxBytes);
-
-				ctx.contentType("application/pdf");
-				ctx.result(pdfBytes);
-			} catch (Exception e) {
-				e.printStackTrace();
-				String detalle = e.getClass().getSimpleName()
-						+ (e.getMessage() != null ? ": " + e.getMessage() : " (sin mensaje, ver consola)");
-				ctx.status(400).json(Map.of("detail", detalle));
-			}
-		});
-
 		System.out.println("Firmador GERESA Cusco escuchando en http://127.0.0.1:8426");
 	}
 }
-
-// nuevo release

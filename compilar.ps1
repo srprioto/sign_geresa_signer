@@ -11,7 +11,7 @@ try {
 	$salida = Join-Path $PSScriptRoot 'dist'
 	$api = Join-Path $salida 'FirmadorAPI'
 	New-Item -ItemType Directory -Path $entrada, $salida -Force | Out-Null
-	Copy-Item -LiteralPath 'target/firmador-signer.jar', 'target/firmador-conversor.jar' -Destination $entrada
+	Copy-Item -LiteralPath 'target/firmador-signer.jar' -Destination $entrada
 	if (Test-Path -LiteralPath $api) {
 		Remove-Item -LiteralPath $api -Recurse -Force
 	}

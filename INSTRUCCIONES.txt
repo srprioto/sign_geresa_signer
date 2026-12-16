@@ -1,0 +1,14 @@
+APLICAR EN LA RAIZ DEL PROYECTO JAVA EXISTENTE (no Flutter).
+1. Cerrar Firma GERESA y su API. Hacer copia o commit de respaldo.
+2. Reemplazar Main.java, pom.xml y compilar.ps1 por los del ZIP.
+3. Eliminar conversor/ y src/main/java/pe/gob/geresacusco/firmador/ConversorBridge.java.
+4. Eliminar artefactos generados antiguos: target/, dependency-reduced-pom.xml,
+   packaging/ (si solo contiene artefactos de build) y dist/FirmadorAPI/.
+5. Ejecutar powershell -ExecutionPolicy Bypass -File compilar.ps1.
+6. Probar deteccion DNIe, firma visible, firma adicional y verificacion.
+7. El workflow incluido es una reconstruccion, no una edicion del original
+   (no estaba disponible). Compararlo con el vigente antes de reemplazarlo.
+8. No publicar hasta completar pruebas. publicar.ps1 no cambia.
+No se incluyen ni reemplazan clases criptograficas ni MonitorDnie.java.
+Main.java parte de la ultima version entregada con MonitorDnie. Si no coincide
+con tu archivo local salvo el endpoint retirado, no reemplazarlo sin revisar.
